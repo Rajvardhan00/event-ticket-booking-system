@@ -1,5 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 import { AuthService } from '../services/authService';
+import { asyncHandler } from '../utils/asyncHandler';
 import { UnauthorizedError } from '../utils/errors';
 import { loginSchema, registerSchema } from '../validators/authSchemas';
 
@@ -9,25 +10,17 @@ import { loginSchema, registerSchema } from '../validators/authSchemas';
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  register = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    try {
-      const input = registerSchema.parse(req.body);
-      const result = await this.authService.register(input);
-      res.status(201).json(result);
-    } catch (err) {
-      next(err);
-    }
-  };
+  register = asyncHandler(async (req, res) => {
+    const input = registerSchema.parse(req.body);
+    const result = await this.authService.register(input);
+    res.status(201).json(result);
+  });
 
-  login = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    try {
-      const input = loginSchema.parse(req.body);
-      const result = await this.authService.login(input);
-      res.status(200).json(result);
-    } catch (err) {
-      next(err);
-    }
-  };
+  login = asyncHandler(async (req, res) => {
+    const input = loginSchema.parse(req.body);
+    const result = await this.authService.login(input);
+    res.status(200).json(result);
+  });
 
   me = (req: Request, res: Response, next: NextFunction): void => {
     if (!req.user) {
