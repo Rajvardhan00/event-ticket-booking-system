@@ -1,32 +1,68 @@
-import { Route, Routes } from 'react-router-dom';
+import { ReactElement } from 'react';
+import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navbar } from './components/Navbar';
+import { useAuth } from './context/AuthContext';
+import { AdminEventsPage } from './pages/AdminEventsPage';
+import { DashboardPage } from './pages/DashboardPage';
+import { LoginPage } from './pages/LoginPage';
+import { MyBookingsPage } from './pages/MyBookingsPage';
+import { RegisterPage } from './pages/RegisterPage';
 
-function EventsPlaceholder() {
-  return (
-    <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 className="text-lg font-semibold text-slate-900">Upcoming Events</h2>
-      <p className="mt-2 text-sm text-slate-600">
-        Discover live experiences, check seat availability, and book tickets.
-      </p>
-    </section>
-  );
+function RequireAuth({ children }: { children: ReactElement }) {
+  const { token, user } = useAuth();
+  if (!token || !user) {
+    return <Navigate to="/login" replace />;
+  }
+  return children;
+}
+
+function RequireAdmin({ children }: { children: ReactElement }) {
+  const { token, user } = useAuth();
+  if (!token || !user) {
+    return <Navigate to="/login" replace />;
+  }
+  if (user.role !== 'ADMIN') {
+    return <Navigate to="/" replace />;
+  }
+  return children;
 }
 
 /**
- * Root application shell configuring top-level SPA routes.
+ * Root application shell configuring navigation and protected SPA routes.
  */
 export function App() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-4">
-          <h1 className="text-xl font-bold tracking-tight text-slate-900">
-            Event Ticket Booking
-          </h1>
-        </div>
-      </header>
+      <Navbar />
       <main className="mx-auto max-w-6xl px-4 py-8">
         <Routes>
-          <Route path="/" element={<EventsPlaceholder />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route
+            path="/"
+            element={
+              <RequireAuth>
+                <DashboardPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/bookings"
+            element={
+              <RequireAuth>
+                <MyBookingsPage />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <RequireAdmin>
+                <AdminEventsPage />
+              </RequireAdmin>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
     </div>
