@@ -206,5 +206,3 @@ Verified against the running Express + SQLite backend (`http://localhost:4000`) 
    - Authored failing Vitest + React Testing Library tests before building the React utilities, context, pages, and role-guarded routing.
    - Executed live browser verification against the seeded SQLite database to capture screenshots and verify UI flows end-to-end.
 
-### Reflection
-Using AI in a strict Red-Green-Refactor workflow kept implementation tightly scoped to verified requirements and caught subtle edge cases early—such as SQLite concurrent read-to-write lock upgrades inside transactions and local-to-UTC date range conversions—while leaving every architectural decision, test assertion, and commit under explicit review. *(Feel free to customize this reflection in your own words before final submission.)*
