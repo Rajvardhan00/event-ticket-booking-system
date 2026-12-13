@@ -205,4 +205,6 @@ Verified against the running Express + SQLite backend (`http://localhost:4000`) 
    - Authored failing Vitest + Supertest integration tests (`test:` commits) prior to implementing each backend module (`feat:` commits), followed by refactoring shared async controller error handling (`refactor:` commit).
    - Authored failing Vitest + React Testing Library tests before building the React utilities, context, pages, and role-guarded routing.
    - Executed live browser verification against the seeded SQLite database to capture screenshots and verify UI flows end-to-end.
+###Reflection
 
+Working with Antigravity in a phased, strict TDD workflow helped me catch design ambiguities before writing code—such as storing INR as integer paise, converting local UI date filters to UTC day bounds, blocking event deletion when any booking exists (409 Conflict), and preventing SQLite read-to-write lock conflicts under concurrent booking/cancellation requests. Writing failing tests before each implementation and reviewing each phase kept me in control of every architectural decision, API status code, and edge case rather than accepting blind code generation.
