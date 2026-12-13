@@ -2,14 +2,18 @@ import { PrismaClient } from '@prisma/client';
 import cors from 'cors';
 import express, { Express } from 'express';
 import { AuthController } from './controllers/authController';
+import { EventController } from './controllers/eventController';
 import { HealthController } from './controllers/healthController';
-import { createAuthenticate } from './middleware/authMiddleware';
+import { createAuthenticate, requireAdmin } from './middleware/authMiddleware';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
+import { EventRepository } from './repositories/eventRepository';
 import { HealthRepository } from './repositories/healthRepository';
 import { UserRepository } from './repositories/userRepository';
 import { createAuthRouter } from './routes/authRoutes';
+import { createEventRouter } from './routes/eventRoutes';
 import { createHealthRouter } from './routes/healthRoutes';
 import { AuthService } from './services/authService';
+import { EventService } from './services/eventService';
 import { HealthService } from './services/healthService';
 import { Clock, systemClock } from './utils/clock';
 
@@ -24,7 +28,7 @@ export interface AppDependencies {
  */
 export function createApp({
   prisma,
-  clock: _clock = systemClock,
+  clock = systemClock,
   corsOrigin = process.env.CORS_ORIGIN ?? 'http://localhost:5173'
 }: AppDependencies): Express {
   const app = express();
@@ -41,8 +45,13 @@ export function createApp({
   const authController = new AuthController(authService);
   const authenticate = createAuthenticate(authService);
 
+  const eventRepository = new EventRepository(prisma);
+  const eventService = new EventService(eventRepository, clock);
+  const eventController = new EventController(eventService);
+
   app.use('/api/health', createHealthRouter(healthController));
   app.use('/api/auth', createAuthRouter(authController, authenticate));
+  app.use('/api/events', createEventRouter(eventController, authenticate, requireAdmin));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
