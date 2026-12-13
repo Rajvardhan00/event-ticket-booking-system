@@ -2,17 +2,21 @@ import { PrismaClient } from '@prisma/client';
 import cors from 'cors';
 import express, { Express } from 'express';
 import { AuthController } from './controllers/authController';
+import { BookingController } from './controllers/bookingController';
 import { EventController } from './controllers/eventController';
 import { HealthController } from './controllers/healthController';
 import { createAuthenticate, requireAdmin } from './middleware/authMiddleware';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
+import { BookingRepository } from './repositories/bookingRepository';
 import { EventRepository } from './repositories/eventRepository';
 import { HealthRepository } from './repositories/healthRepository';
 import { UserRepository } from './repositories/userRepository';
 import { createAuthRouter } from './routes/authRoutes';
+import { createBookingRouter } from './routes/bookingRoutes';
 import { createEventRouter } from './routes/eventRoutes';
 import { createHealthRouter } from './routes/healthRoutes';
 import { AuthService } from './services/authService';
+import { BookingService } from './services/bookingService';
 import { EventService } from './services/eventService';
 import { HealthService } from './services/healthService';
 import { Clock, systemClock } from './utils/clock';
@@ -49,9 +53,17 @@ export function createApp({
   const eventService = new EventService(eventRepository, clock);
   const eventController = new EventController(eventService);
 
+  const bookingRepository = new BookingRepository(prisma);
+  const bookingService = new BookingService(bookingRepository, clock);
+  const bookingController = new BookingController(bookingService);
+
   app.use('/api/health', createHealthRouter(healthController));
   app.use('/api/auth', createAuthRouter(authController, authenticate));
-  app.use('/api/events', createEventRouter(eventController, authenticate, requireAdmin));
+  app.use(
+    '/api/events',
+    createEventRouter(eventController, bookingController, authenticate, requireAdmin)
+  );
+  app.use('/api/bookings', createBookingRouter(bookingController, authenticate));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
